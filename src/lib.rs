@@ -83,7 +83,9 @@ impl IsolatedServer {
     fn new() -> io::Result<Self> {
         loop {
             let seq = ISOLATED_SEQ.fetch_add(1, Ordering::Relaxed);
-            let name = format!("tmux-sessions-{}-{seq}", process::id());
+            // Short, so the socket path fits where the temp dir is deep. Not `tmux-`, which is
+            // the name tmux gives its own socket dirs
+            let name = format!("ts-{}-{seq}", process::id());
             let mut dir = env::temp_dir().join(&name);
             if dir.join("tmux.sock").to_string_lossy().len() >= MAX_SOCK_PATH {
                 dir = Path::new("/tmp").join(&name);
