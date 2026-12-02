@@ -100,11 +100,19 @@ impl IsolatedServer {
     }
 }
 
+impl IsolatedServer {
+    /// The arguments that point `tmux` at this server and skip the user's config
+    fn args(&self) -> Vec<&str> {
+        vec!["-S", self.socket.as_str(), "-f", "/dev/null"]
+    }
+}
+
 impl Drop for IsolatedServer {
     fn drop(&mut self) {
         // kill-session leaves the server up when a config sets exit-empty off
         let _ = process::Command::new("tmux")
-            .args(["-S", &self.socket, "-f", "/dev/null", "kill-server"])
+            .args(self.args())
+            .arg("kill-server")
             .output();
         let _ = fs::remove_dir_all(&self.dir);
     }
@@ -170,9 +178,9 @@ impl Tmux {
     }
 
     fn server_args(&self) -> Vec<&str> {
-        self.isolated.as_ref().map_or_else(Vec::new, |server| {
-            vec!["-S", server.socket.as_str(), "-f", "/dev/null"]
-        })
+        self.isolated
+            .as_ref()
+            .map_or_else(Vec::new, |server| server.args())
     }
 
     /**

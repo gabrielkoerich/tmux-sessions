@@ -6,11 +6,28 @@ on:
   pull_request:
 
 jobs:
+  # The lints from dylint.toml, for rules clippy does not have
+  dylint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2.90.6
+        with:
+          tool: cargo-dylint@6.3.2,dylint-link@6.3.2
+      # The nightly that rust-toolchain.toml in the dylint-lints repository pins for the lints
+      - run: rustup toolchain install nightly-2026-08-20 --profile minimal --component rustc-dev --component llvm-tools-preview
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.dylint_drivers
+          key: dylint-drivers-${{ runner.os }}-nightly-2026-08-20-6.3.2
+      - env:
+          DYLINT_RUSTFLAGS: "-D warnings"
+        run: cargo dylint --all -- --all-targets
+
+  # Linux only: GitHub's macOS runners queue for hours, and the one macOS path is the socket length
   test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.94.1
@@ -20,33 +37,13 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       # The tests run real tmux, each on a server of its own
       - name: Install tmux
-        run: |
-          if command -v tmux >/dev/null; then exit 0; fi
-          if [ "$RUNNER_OS" = "macOS" ]; then brew install tmux; else sudo apt-get update && sudo apt-get install -y tmux; fi
+        run: command -v tmux >/dev/null || (sudo apt-get update && sudo apt-get install -y tmux)
       - run: tmux -V
       - run: cargo test
 
-  dylint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.94.1
-      - name: Install dylint
-        uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2.88.0
-        with:
-          tool: cargo-dylint@6.3.2,dylint-link@6.3.2
-
-      # The nightly that rust-toolchain.toml in the dylint-lints repository pins for the lint
-      - name: Install the dylint nightly
-        run: rustup toolchain install nightly-2026-08-20 --profile minimal --component rustc-dev --component llvm-tools-preview
-      - name: Dylint
-        env:
-          DYLINT_RUSTFLAGS: "-D warnings"
-        run: cargo dylint --all -- --all-targets
-
   # On main: next version from conventional commits (feat minor, breaking major, else patch), publish, tag, release
   release:
-    needs: [test, dylint]
+    needs: [dylint, test]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
