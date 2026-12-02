@@ -1,5 +1,7 @@
 # tmux-sessions
 
+[![CI](https://github.com/gabrielkoerich/tmux-sessions/actions/workflows/ci.yml/badge.svg)](https://github.com/gabrielkoerich/tmux-sessions/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/gabrielkoerich/tmux-sessions)](https://github.com/gabrielkoerich/tmux-sessions/releases/latest) [![crates.io](https://img.shields.io/crates/v/tmux-sessions)](https://crates.io/crates/tmux-sessions) [![docs.rs](https://img.shields.io/docsrs/tmux-sessions)](https://docs.rs/tmux-sessions) [![License](https://img.shields.io/crates/l/tmux-sessions)](LICENSE)
+
 Run a program in a detached tmux session and watch it. An async Rust crate on tokio.
 
 tmux gives the program a terminal, keeps its output, and outlives the caller. A daemon can start a long job, restart, and find the job's session again by name. A person can attach to the same session to see what the program is doing.
