@@ -1,0 +1,50 @@
+[package]
+name = "tmux-sessions"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Run a program in a detached tmux session and watch it: create, capture output, wait for it to end, kill"
+license = "MIT"
+repository = "https://github.com/gabrielkoerich/tmux-sessions"
+readme = "README.md"
+keywords = ["tmux", "session", "process", "terminal", "agents"]
+categories = ["command-line-interface", "asynchronous", "development-tools"]
+include = ["/src/**", "/LICENSE", "/README.md"]
+
+[dependencies]
+tokio = { version = "1", features = ["process", "time"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+panic_in_result_fn = "warn"
+missing_assert_message = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+rc_buffer = "warn"
+string_add = "warn"
+wildcard_imports = "warn"
+absolute_paths = "warn"
+arbitrary_source_item_ordering = "warn"
+dbg_macro = "warn"
+todo = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+similar_names = "allow"
